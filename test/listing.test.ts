@@ -18,13 +18,13 @@ async function listTools(exclude: string[] = []) {
 }
 
 describe("directory listing rules", () => {
-  it("passes every check for all 38 tools", async () => {
-    expect(checkListing(await listTools(), { count: 38 })).toEqual([]);
+  it("passes every check for all 39 tools", async () => {
+    expect(checkListing(await listTools(), { count: 39 })).toEqual([]);
   });
 
-  it("the ChatGPT profile has every tool but refund (37), and passes the same checks", async () => {
+  it("the ChatGPT profile has every tool but refund (38), and passes the same checks", async () => {
     const t = await listTools(CHATGPT_EXCLUDED);
-    expect(checkListing(t, { count: 37 })).toEqual([]);
+    expect(checkListing(t, { count: 38 })).toEqual([]);
     expect(t.map((x) => x.name)).not.toContain("refund-subscription");
     expect(t.map((x) => x.name)).toContain("cancel-subscription");
     for (const n of ["create-app", "list-public-api-keys", "get-app-store-settings", "update-app"]) expect(t.map((x) => x.name)).toContain(n);
