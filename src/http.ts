@@ -39,8 +39,8 @@ export function createHttpApp(opts: HttpOptions = {}) {
     const host = c.req.header("x-forwarded-host");
     return host ? `${c.req.header("x-forwarded-proto") ?? "https"}://${host}` : new URL(c.req.url).origin;
   })();
-  /** Endpoints: the full tool set (38) at /mcp and /claude/mcp (the Claude directory listing's URL), and the ChatGPT
-   * profile at /chatgpt/mcp (37), which has no refunds because OpenAI refuses plugins that move money. */
+  /** Endpoints: the full tool set (39) at /mcp and /claude/mcp (the Claude directory listing's URL), and the ChatGPT
+   * profile at /chatgpt/mcp (38), which has no refunds because OpenAI refuses plugins that move money. */
   const PROFILES = { "/mcp": [] as string[], "/chatgpt/mcp": CHATGPT_EXCLUDED, "/claude/mcp": [] as string[] };
   // "/chatgpt" for /chatgpt/mcp and its metadata path, "" for /mcp.
   const prefix = (c: Context) => /\/(chatgpt|claude)\/mcp$/.exec(c.req.path)?.[0].slice(0, -4) ?? "";

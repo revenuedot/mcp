@@ -24,16 +24,16 @@ describe("tool catalog", () => {
       "revoke-customer-entitlement", "list-webhook-integrations", "create-webhook-integration", "get-import-status",
       "get-project-health", "get-metrics", "list-customers", "list-transactions", "list-events", "set-customer-attributes", "delete-customer",
       "extend-subscription", "cancel-subscription", "refund-subscription", "create-test-purchase", "archive-offering", "list-webhook-deliveries",
-      "retry-webhook-delivery", "send-test-webhook", "delete-webhook-integration", "verify-store-credentials", "get-app-store-settings", "update-app",
+      "retry-webhook-delivery", "send-test-webhook", "delete-webhook-integration", "verify-store-credentials", "get-app-store-product-setup", "get-app-store-settings", "update-app",
     ]);
     const readOnly = tools.filter((t) => t.annotations.readOnlyHint).map((t) => t.name);
-    expect(readOnly).toHaveLength(17);
+    expect(readOnly).toHaveLength(18);
     expect(tools.filter((t) => t.annotations.destructiveHint).map((t) => t.name).sort()).toEqual(["archive-offering", "cancel-subscription", "delete-customer", "delete-webhook-integration", "refund-subscription", "revoke-customer-entitlement", "set-customer-attributes", "update-app"]);
-    expect(tools).toHaveLength(38);
+    expect(tools).toHaveLength(39);
     // Tools that reach Apple, Google or the owner's own webhook URL are open world (OpenAI's scan checks this).
     expect(tools.filter((t) => t.annotations.openWorldHint).map((t) => t.name).sort()).toEqual([
-      "archive-offering", "cancel-subscription", "create-offering", "create-test-purchase", "create-webhook-integration", "extend-subscription", "refund-subscription",
-      "retry-webhook-delivery", "send-test-webhook", "update-app", "verify-store-credentials",
+      "archive-offering", "cancel-subscription", "create-offering", "create-test-purchase", "create-webhook-integration", "extend-subscription", "get-app-store-product-setup",
+      "refund-subscription", "retry-webhook-delivery", "send-test-webhook", "update-app", "verify-store-credentials",
     ]);
     for (const t of tools) {
       expect(t.name).toMatch(/^[a-z]+(-[a-z]+)+$/);
@@ -233,6 +233,16 @@ describe("support and operations tools against a live server", () => {
     const r = await run("verify-store-credentials", { app_id: rd.apps.ios });
     expect(r).toMatchObject({ object: "credentials_check", app_id: rd.apps.ios, valid: false });
     expect(typeof r.message).toBe("string");
+  });
+
+  it("get-app-store-product-setup reads one App Store product through the setup route; it needs only products:read and says what the app's key lacks", async () => {
+    const t = tools.find((x) => x.name === "get-app-store-product-setup")!;
+    expect(t.annotations.readOnlyHint).toBe(true);
+    expect(t.scopes).toEqual(["project_configuration:products:read"]);
+    // The test server has no App Store Connect key for the app, so the route answers 422 naming the key it needs.
+    await expect(run("get-app-store-product-setup", { app_id: rd.apps.ios, store_identifier: "pro_monthly" })).rejects.toMatchObject({ status: 422, message: expect.stringMatching(/App Store Connect API key/) });
+    // A Test Store app has no App Store setup.
+    await expect(run("get-app-store-product-setup", { app_id: rd.apps.test, store_identifier: "pro_monthly" })).rejects.toMatchObject({ status: 422 });
   });
 
   it("get-app-store-settings shows the notification URL and only whether credentials are configured, never a credential", async () => {

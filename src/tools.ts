@@ -447,6 +447,17 @@ export const tools: ToolDefinition[] = [
     run: async (c, a) => c.request("POST", `${await P(c, a.project_id)}/apps/${enc(a.app_id)}/actions/verify_credentials`, { body: {} }),
   }),
   define({
+    name: "get-app-store-product-setup", title: "Get App Store product setup",
+    description: "Reads one App Store product live from App Store Connect and changes nothing: its type, state and subscription group, its current price per territory, and its availability (the territories it is sold in and whether territories Apple adds later join). Each part has a status: configured, not_configured (App Store Connect has none, such as a product made without availability) or no_access (the app's key may not read it). Changing prices or availability is done in the dashboard's product editor.",
+    inputSchema: {
+      project_id: projectId,
+      app_id: z.string().describe("The App Store app (see list-apps)."),
+      store_identifier: z.string().min(1).describe("The App Store product id, e.g. pro_monthly (see list-products)."),
+    },
+    annotations: { ...READ, openWorldHint: true }, scopes: ["project_configuration:products:read"],
+    run: async (c, a) => c.request("GET", `${await P(c, a.project_id)}/apps/${enc(a.app_id)}/store_products/${enc(a.store_identifier)}/setup`),
+  }),
+  define({
     name: "get-app-store-settings", title: "Get app store settings",
     description: "An app's store notification setup: notification_url (paste it into App Store Connect or the Google Play Pub/Sub push subscription), notification_forward_url, when the last notification arrived and whether it was processed, the last forward, and track_new_purchases. Credentials show only whether each one is configured.",
     inputSchema: { project_id: projectId, app_id: z.string().describe("The app (see list-apps).") },

@@ -7,7 +7,7 @@
 
 # RevenueDot MCP server
 
-**Connect Claude, ChatGPT, Cursor and other AI assistants to RevenueDot, the open-source RevenueCat alternative.** 38 tools to set up apps, products, entitlements and offerings, find customers, grant access and check webhooks, hosted at `mcp.revenuedot.app` or run locally.
+**Connect Claude, ChatGPT, Cursor and other AI assistants to RevenueDot, the open-source RevenueCat alternative.** 39 tools to set up apps, products, entitlements and offerings, find customers, grant access and check webhooks, hosted at `mcp.revenuedot.app` or run locally.
 
 [Main repository](https://github.com/revenuedot/revenuedot) · [Docs](https://revenuedot.app/docs/guides/connect-ai-assistants) · [Agent skills](https://github.com/revenuedot/agent-skills) · [Start for free on RevenueDot Cloud](https://app.revenuedot.app/signup)
 
@@ -21,13 +21,13 @@ Learn more: [RevenueCat MCP server, official and open source](https://revenuedot
 
 [![Watch the 87-second demo of RevenueDot in ChatGPT](https://revenuedot.app/videos/revenuedot-chatgpt-demo.webp)](https://revenuedot.app/videos/revenuedot-chatgpt-demo.mp4)
 
-The server has 38 tools to create apps and read their SDK keys and store notification settings, set up products, entitlements, offerings and packages, find customers and read their history, grant, extend, cancel or refund, add and debug webhooks, check store credentials, read revenue metrics and follow an import from RevenueCat. It is also the server behind the RevenueDot ChatGPT plugin and Claude connector (install: [`revenuedot/agent-skills`](https://github.com/revenuedot/agent-skills)). Tool names match [RevenueCat's MCP tools](https://www.revenuecat.com/docs/tools/mcp/tools-reference) where the tool does the same thing, so prompts written for RevenueCat work here.
+The server has 39 tools to create apps and read their SDK keys and store notification settings, set up products, entitlements, offerings and packages, find customers and read their history, grant, extend, cancel or refund, add and debug webhooks, check store credentials, read an App Store product's prices and availability, read revenue metrics and follow an import from RevenueCat. It is also the server behind the RevenueDot ChatGPT plugin and Claude connector (install: [`revenuedot/agent-skills`](https://github.com/revenuedot/agent-skills)). Tool names match [RevenueCat's MCP tools](https://www.revenuecat.com/docs/tools/mcp/tools-reference) where the tool does the same thing, so prompts written for RevenueCat work here.
 
 > Status (2026-09-30): the hosted server is live at `https://mcp.revenuedot.app/mcp`, in front of RevenueDot Cloud (`https://api.revenuedot.app`). The local server is published on npm as [`@revenuedot/mcp`](https://www.npmjs.com/package/@revenuedot/mcp), so `npx -y @revenuedot/mcp` runs the latest release.
 
 ## Connect
 
-**Hosted (Streamable HTTP):** `https://mcp.revenuedot.app/mcp`. Your client signs you in with OAuth, or you send `Authorization: Bearer sk_...`. `https://mcp.revenuedot.app/claude/mcp` (the Claude connector) serves the same 38 tools. `https://mcp.revenuedot.app/chatgpt/mcp` (the ChatGPT plugin) serves 37: it leaves out `refund-subscription`, because OpenAI does not list plugins that move money.
+**Hosted (Streamable HTTP):** `https://mcp.revenuedot.app/mcp`. Your client signs you in with OAuth, or you send `Authorization: Bearer sk_...`. `https://mcp.revenuedot.app/claude/mcp` (the Claude connector) serves the same 39 tools. `https://mcp.revenuedot.app/chatgpt/mcp` (the ChatGPT plugin) serves 38: it leaves out `refund-subscription`, because OpenAI does not list plugins that move money.
 
 **Free knowledge server, no sign-in:** `https://mcp.revenuedot.app/kit/mcp` serves six read-only tools (`search-monetization-knowledge`, `list-paywall-patterns`, `get-paywall-pattern`, `get-store-guideline`, `get-code-snippet`, `list-skills`) with sourced paywall patterns, App Store and Google Play rules and code snippets. It needs no account or key, never calls a RevenueDot project, and every result ends with a line saying RevenueDot maintains it. It is the free half of the RevenueDot App Monetization plugin in [`revenuedot/agent-skills`](https://github.com/revenuedot/agent-skills). The data lives in `src/kit/data/`.
 
@@ -101,6 +101,7 @@ Every tool takes an optional `project_id`. Leave it out when the key or connecti
 | `send-test-webhook` | Sends a TEST event | `POST /integrations/webhooks/{id}/test` |
 | `delete-webhook-integration` | Deletes a webhook (destructive) | `DELETE /integrations/webhooks/{id}` |
 | `verify-store-credentials` | Calls Apple or Google with the saved key and reports whether it works | `POST /apps/{id}/actions/verify_credentials` |
+| `get-app-store-product-setup` | One App Store product read live: type, state, subscription group, current price per territory and availability (territories, and whether new territories join), each `configured`, `not_configured` or `no_access`. Read only: prices and availability change in the dashboard's product editor | `GET /apps/{id}/store_products/{store_identifier}/setup` |
 | `get-app-store-settings` | Notification URL for App Store Connect or Pub/Sub, forward URL, last notification and forward; credentials only as configured or not | `GET /apps/{id}/store_settings` |
 | `update-app` | Renames an app, sets or clears `notification_forward_url`, sets `track_new_purchases`; no credentials (destructive: it changes where store notifications go) | `POST /apps/{id}` |
 
@@ -110,7 +111,7 @@ No tool accepts a key, password or credential: store keys and webhook headers ar
 
 | Scope | Lets the assistant | Tools |
 |---|---|---|
-| `project:read` | Read everything | the 17 read-only tools |
+| `project:read` | Read everything | the 18 read-only tools |
 | `project:write` | Create and update apps, change the catalog, grant and revoke access, manage webhooks, delete customers | 17 tools (12 writes, 5 destructive) |
 | `project:support` | Cancel, refund and extend subscriptions, make Test Store purchases. Asked for separately, only when a tool needs it | `extend-subscription`, `cancel-subscription`, `refund-subscription`, `create-test-purchase` |
 
