@@ -149,7 +149,7 @@ describe("tools against a live RevenueDot server", () => {
   });
 
   it("get-import-status counts customers and subscriptions and pending Google tokens", async () => {
-    expect(await run("get-import-status")).toEqual({ object: "import_status", customers: 1, subscriptions: 2, needs_token_refresh: 0, needs_token_refresh_by_app: {} });
+    expect(await run("get-import-status")).toEqual({ object: "import_status", customers: 1, subscriptions: 2, imported_at: null, needs_token_refresh: 0, needs_token_refresh_by_app: {} });
   });
 
   it("errors carry the API's words: a read-only key names the missing permission; another project is not found", async () => {
